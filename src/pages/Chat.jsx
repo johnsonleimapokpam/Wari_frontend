@@ -28,6 +28,7 @@ export default function Chat() {
         className={showChat ? "hidden" : ""}
       />
       <ChatWindow
+        key={selectedConversation?.id ?? "empty"}
         conversation={selectedConversation}
         setConversations={setConversations}
         onBack={handleBack}

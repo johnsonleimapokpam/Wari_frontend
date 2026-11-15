@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SendIcon } from "../ui/Icons";
 
-export default function MessageInput({ onSend }) {
+export default function MessageInput({ onSend, onTyping }) {
   const [text, setText] = useState("");
   const inputRef = useRef(null);
 
@@ -18,6 +18,12 @@ export default function MessageInput({ onSend }) {
     if (!text.trim()) return;
     onSend(text.trim());
     setText("");
+    onTyping?.("");
+  };
+
+  const handleChange = (event) => {
+    setText(event.target.value);
+    onTyping?.(event.target.value);
   };
 
   const handleKeyDown = (event) => {
@@ -36,7 +42,7 @@ export default function MessageInput({ onSend }) {
           ref={inputRef}
           className="message-input"
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={handleChange}
           onKeyDown={handleKeyDown}
           placeholder="Write a message…"
           aria-label="Write a message"

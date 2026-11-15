@@ -1095,6 +1095,15 @@ input[type="search"]::-webkit-search-cancel-button {
   animation-delay: 0.4s;
 }
 
+.chat-send-error {
+  width: 100%;
+  max-width: 916px;
+  margin: 0 auto;
+  padding: 6px 28px 0;
+  color: var(--clay);
+  font-size: var(--text-sm);
+}
+
 .message-input-area {
   flex-shrink: 0;
   border-top: 1px solid var(--line);
@@ -1386,6 +1395,7 @@ input[type="search"]::-webkit-search-cancel-button {
 @media (max-width: 760px) {
   .chat-header-inner,
   .typing-indicator,
+  .chat-send-error,
   .message-input-inner {
     padding-right: var(--space-4);
     padding-left: var(--space-4);
