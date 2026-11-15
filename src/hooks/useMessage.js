@@ -6,21 +6,39 @@ export default function useMessages(conversationId){
     const [ loading, setLoading ] = useState(false);
     
     useEffect(() => {
-        if (!conversationId) return;
+        if (!conversationId) {
+            return;
+        }
+
+        let cancelled = false;
 
         const load = async () => {
             try {
                 setLoading(true);
+                setMessages([]);
 
                 const data = await getMessages(conversationId);
-                setMessages(data.data);
+
+                if (!cancelled) {
+                    setMessages(data.data);
+                }
             }
-            catch (error){
-                console.log(error)
-            } finally { setLoading(false) }
+            catch {
+                if (!cancelled) {
+                    setMessages([]);
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
         };
 
         load();
+
+        return () => {
+            cancelled = true;
+        };
     },[conversationId]);
 
     return {

@@ -10,32 +10,44 @@ export default function usePresence(userId) {
 
   useEffect(() => {
 
-    console.log("userId: ", userId);
-
     if (!userId) {
       return;
     }
 
+    let cancelled = false;
+
     const loadPresence =
       async () => {
 
-        const response =
-          await api.get(
-            `/users/${userId}/presence`
-          );
+        try {
+          const response =
+            await api.get(
+              `/users/${userId}/presence`
+            );
 
-        setPresence(
-          response.data.data
-        );
+          if (!cancelled) {
+            setPresence(
+              response.data.data
+            );
+          }
+        } catch {
+          if (!cancelled) {
+            setPresence(null);
+          }
+        }
       };
 
     loadPresence();
+
+    return () => {
+      cancelled = true;
+    };
 
   }, [userId]);
 
   useEffect(() => {
 
-    if (!socket) {
+    if (!socket || !userId) {
       return;
     }
 
@@ -84,5 +96,5 @@ export default function usePresence(userId) {
 
   }, [socket, userId]);
 
-  return presence;
+  return userId ? presence : null;
 }
