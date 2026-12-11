@@ -30,7 +30,7 @@ function groupByDate(messages) {
   return groups;
 }
 
-export default function MessageList({ messages }) {
+export default function MessageList({ messages, onMessageVisible }) {
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -57,6 +57,7 @@ export default function MessageList({ messages }) {
               key={item.message.id}
               message={item.message}
               grouped={item.grouped}
+              onVisible={onMessageVisible}
             />
           )
         )}

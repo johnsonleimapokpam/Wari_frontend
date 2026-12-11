@@ -40,7 +40,7 @@ export default function ChatWindow({ conversation, setConversations, onBack, cla
   const { messages, setMessages, loading } = useMessages(conversationId);
   const participant = conversation?.otherParticipant;
   const presence = usePresence(participant?.id);
-  const { typingUser, sendError, handleSendMessage, handleTypingChange } = useConversationSocket({
+  const { typingUser, sendError, handleSendMessage, handleTypingChange, handleMessageVisible } = useConversationSocket({
     conversationId,
     userId: user?.id,
     socket,
@@ -69,7 +69,7 @@ export default function ChatWindow({ conversation, setConversations, onBack, cla
         </div>
       </header>
 
-      {loading ? <MessageLoadingState /> : <MessageList messages={messages} />}
+      {loading ? <MessageLoadingState /> : <MessageList messages={messages} onMessageVisible={handleMessageVisible} />}
 
       {typingUser && (
         <div className="typing-indicator" role="status" aria-live="polite">

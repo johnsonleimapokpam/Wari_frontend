@@ -1058,6 +1058,10 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .read-tick {
   display: inline-flex;
+  color: var(--ink-muted);
+}
+
+.read-tick.status-read {
   color: var(--cobalt);
 }
 

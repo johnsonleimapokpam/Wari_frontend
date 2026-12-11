@@ -4,6 +4,11 @@ export default function useConversationSocket({ conversationId, userId, socket, 
   const [typingUser, setTypingUser] = useState(null);
   const [sendError, setSendError] = useState("");
   const lastTypingAt = useRef(0);
+  const readMessageIds = useRef(new Set());
+
+  useEffect(() => {
+    readMessageIds.current.clear();
+  }, [conversationId]);
 
   const upsertMessage = useCallback((message) => {
     if (!message?.id) return;
@@ -31,7 +36,6 @@ export default function useConversationSocket({ conversationId, userId, socket, 
         onJoined?.(false);
         return;
       }
-      socket.emit("conversation_opened", { conversationId });
       onJoined?.(true);
     });
   }, [socket, conversationId]);
@@ -57,9 +61,6 @@ export default function useConversationSocket({ conversationId, userId, socket, 
     const handleMessage = ({ message } = {}) => {
       if (!message) return;
       upsertMessage(message);
-      if (message.conversationId === conversationId && message.senderId !== userId) {
-        socket.emit("message_read", { conversationId, messageId: message.id });
-      }
     };
     const handleLegacyTyping = (payload) => {
       if (payload?.conversationId === conversationId && payload?.userId !== userId) {
@@ -98,6 +99,23 @@ export default function useConversationSocket({ conversationId, userId, socket, 
     handlers.forEach(([event, handler]) => socket.on(event, handler));
     return () => handlers.forEach(([event, handler]) => socket.off(event, handler));
   }, [socket, conversationId, userId, upsertMessage, setMessages]);
+
+  const handleMessageVisible = useCallback((message) => {
+    if (
+      !socket ||
+      !conversationId ||
+      !message?.id ||
+      message.conversationId !== conversationId ||
+      message.senderId === userId ||
+      message.status === "READ" ||
+      readMessageIds.current.has(message.id)
+    ) {
+      return;
+    }
+
+    readMessageIds.current.add(message.id);
+    socket.emit("message_read", { conversationId, messageId: message.id });
+  }, [socket, conversationId, userId]);
 
   const submitMessage = useCallback((body, attempt = 0) => {
     if (!socket || !conversationId) return;
@@ -138,5 +156,5 @@ export default function useConversationSocket({ conversationId, userId, socket, 
     }
   }, [socket, conversationId]);
 
-  return { typingUser, sendError, handleSendMessage, handleTypingChange };
+  return { typingUser, sendError, handleSendMessage, handleTypingChange, handleMessageVisible };
 }
